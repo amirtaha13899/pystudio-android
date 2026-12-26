@@ -1,0 +1,41 @@
+# Dependencies and generated output
+node_modules/
+dist/
+package-lock.json
+public/pyodide/
+test-results/
+playwright-report/
+blob-report/
+*.log
+docs/
+release/
+
+# Local toolchains and secrets (never commit signing material)
+.toolchain/
+.env
+.env.*
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.apk
+*.aab
+
+# Android build output and generated files
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/capacitor-cordova-android-plugins/
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+android/gradlew
+android/gradlew.bat
+android/gradle/wrapper/gradle-wrapper.jar
+
+# Editor / OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

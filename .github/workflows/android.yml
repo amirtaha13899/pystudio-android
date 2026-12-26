@@ -1,0 +1,172 @@
+name: Android CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      create_release:
+        description: 'Create a GitHub Release with the built APK'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  web-tests:
+    name: Unit and browser tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install npm dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Build web app and copy offline Pyodide runtime
+        run: npm run build
+
+      - name: Run unit tests
+        run: npm run test:unit
+
+      - name: Run browser tests (mobile Chromium, real Python execution)
+        run: npm run test:e2e
+
+      - name: Keep Playwright failures
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-failures
+          path: test-results/
+          retention-days: 7
+
+  android:
+    name: Build Android APK
+    needs: web-tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Gradle 8.14.3
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: sdkmanager --install "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+
+      - name: Install npm dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build web app
+        run: npm run build
+
+      - name: Sync Capacitor Android project
+        run: npx cap sync android
+
+      - name: Build debug APK and run Android unit tests
+        run: |
+          cd android
+          gradle assembleDebug testDebugUnitTest --no-daemon --console=plain
+
+      - name: Build signed release APK when signing secrets are configured
+        id: signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "Signing secrets are not configured. The debug APK will be published instead."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          KEYSTORE="$RUNNER_TEMP/pystudio-release.jks"
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+          chmod 600 "$KEYSTORE"
+
+          export PYSTUDIO_KEYSTORE_FILE="$KEYSTORE"
+          export PYSTUDIO_KEYSTORE_PASSWORD="$ANDROID_KEYSTORE_PASSWORD"
+          export PYSTUDIO_KEY_ALIAS="$ANDROID_KEY_ALIAS"
+          export PYSTUDIO_KEY_PASSWORD="$ANDROID_KEY_PASSWORD"
+
+          cd android
+          gradle assembleRelease --no-daemon --console=plain
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Collect APK artifact
+        id: collect
+        run: |
+          mkdir -p artifacts
+          REF_NAME="${GITHUB_REF_NAME:-manual}"
+          VERSION="${REF_NAME#v}"
+          if [ "${{ steps.signing.outputs.signed }}" = "true" ]; then
+            SOURCE="android/app/build/outputs/apk/release/app-release.apk"
+            NAME="PyStudio-${VERSION}.apk"
+          else
+            SOURCE="android/app/build/outputs/apk/debug/app-debug.apk"
+            NAME="PyStudio-${VERSION}-debug.apk"
+          fi
+          cp "$SOURCE" "artifacts/$NAME"
+          echo "apk=artifacts/$NAME" >> "$GITHUB_OUTPUT"
+          ls -lh artifacts
+
+      - name: Upload APK as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pystudio-apk
+          path: artifacts/*.apk
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || github.event.inputs.create_release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APK_PATH: ${{ steps.collect.outputs.apk }}
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            TAG="v1.0.0-build.${GITHUB_RUN_NUMBER}"
+          fi
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK_PATH" --clobber
+          else
+            gh release create "$TAG" "$APK_PATH" \
+              --title "PyStudio $TAG" \
+              --notes "Automated build of PyStudio from commit ${GITHUB_SHA}. Download the APK below and install it on Android 10 or newer." \
+              --target "${GITHUB_SHA}" \
+              --latest
+          fi

@@ -1,0 +1,17 @@
+{
+  "appId": "com.pystudio.ide",
+  "appName": "PyStudio",
+  "webDir": "dist",
+  "backgroundColor": "#080b12",
+  "android": {
+    "backgroundColor": "#080b12"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "style": "DARK",
+      "hidden": false,
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}
