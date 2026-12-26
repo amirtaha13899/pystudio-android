@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <meta name="theme-color" content="#0b0f17" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="PyStudio — محیط برنامه‌نویسی پایتون روی موبایل" />
+    <title>PyStudio</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  </head>
+  <body>
+    <div id="app" class="app">
+      <!-- Top bar: logo, current file, save -->
+      <header class="topbar">
+        <div class="brand" aria-label="PyStudio">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" width="34" height="34">
+              <defs>
+                <linearGradient id="brandGradient" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#8b5cf6" />
+                  <stop offset="0.55" stop-color="#4f7cff" />
+                  <stop offset="1" stop-color="#22d3ee" />
+                </linearGradient>
+              </defs>
+              <rect x="2" y="2" width="36" height="36" rx="11" fill="url(#brandGradient)" />
+              <path d="M12 13l6 5-6 5" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M20 25h8" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
+              <circle cx="29" cy="12" r="2.6" fill="#ffb86b" />
+            </svg>
+          </span>
+          <span class="brand-text" dir="ltr">Py<span>Studio</span></span>
+        </div>
+
+        <button
+          id="fileButton"
+          class="file-pill"
+          type="button"
+          data-testid="file-button"
+          title="فایل‌ها"
+          aria-label="مدیریت فایل‌ها"
+        >
+          <span class="file-pill-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          </span>
+          <span id="fileName" class="file-name" dir="ltr">main.py</span>
+          <span id="dirtyDot" class="dirty-dot" title="تغییرات ذخیره‌نشده" aria-label="تغییرات ذخیره‌نشده" hidden></span>
+          <span class="file-chevron" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </span>
+        </button>
+
+        <button
+          id="saveButton"
+          class="save-btn"
+          type="button"
+          data-testid="save-button"
+          title="ذخیره فایل"
+          aria-label="ذخیره فایل"
+        >
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          <span>ذخیره</span>
+        </button>
+      </header>
+
+      <!-- Compact editor tools -->
+      <div class="editor-toolbar" role="toolbar" aria-label="ابزارهای ویرایشگر">
+        <div class="tool-group">
+          <button id="undoButton" class="tool-btn" type="button" data-testid="undo-button" title="واگرد" aria-label="واگرد">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+          </button>
+          <button id="redoButton" class="tool-btn" type="button" data-testid="redo-button" title="از نو" aria-label="از نو">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
+          </button>
+          <button id="findButton" class="tool-btn" type="button" data-testid="find-button" title="یافتن در کد" aria-label="یافتن در کد">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </button>
+          <button id="indentButton" class="tool-btn" type="button" data-testid="indent-button" title="تورفتگی" aria-label="افزودن تورفتگی">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 9 12 4 17"/><line x1="12" y1="6" x2="20" y2="6"/><line x1="12" y1="12" x2="20" y2="12"/><line x1="12" y1="18" x2="20" y2="18"/></svg>
+          </button>
+        </div>
+
+        <div class="tool-group font-group" role="group" aria-label="اندازه قلم">
+          <button id="fontDecrease" class="tool-btn font-btn" type="button" data-testid="font-decrease" title="کوچک‌تر کردن قلم" aria-label="کوچک‌تر کردن قلم">A−</button>
+          <span id="fontSizeValue" class="font-size-value" title="اندازه قلم" aria-live="polite">۱۵</span>
+          <button id="fontIncrease" class="tool-btn font-btn" type="button" data-testid="font-increase" title="بزرگ‌تر کردن قلم" aria-label="بزرگ‌تر کردن قلم">A+</button>
+        </div>
+      </div>
+
+      <!-- Editor -->
+      <main class="editor-area">
+        <div id="editor" class="editor-host" dir="ltr"></div>
+        <div id="runtimeOverlay" class="runtime-overlay" role="status" aria-live="polite" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="runtimeOverlayText" class="runtime-overlay-text">در حال آماده‌سازی پایتون…</span>
+          <button id="retryRuntime" class="overlay-retry" type="button" hidden>تلاش دوباره</button>
+        </div>
+      </main>
+
+      <!-- Terminal (expandable / collapsible) -->
+      <section id="terminal" class="terminal is-expanded" aria-label="ترمینال">
+        <div class="terminal-head">
+          <button
+            id="terminalToggle"
+            class="terminal-toggle"
+            type="button"
+            data-testid="terminal-toggle"
+            aria-expanded="true"
+            aria-controls="terminalBody"
+            title="باز و بسته کردن ترمینال"
+          >
+            <span class="terminal-chevron" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </span>
+            <span class="terminal-title">ترمینال</span>
+            <span id="terminalDot" class="status-dot" data-state="loading" aria-hidden="true"></span>
+            <span id="terminalStatus" class="terminal-status" data-testid="terminal-status">در حال آماده‌سازی…</span>
+          </button>
+
+          <div class="terminal-actions">
+            <button id="historyButton" class="term-action" type="button" data-testid="history-button" title="تاریخچه اجرا" aria-label="تاریخچه اجرا">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><polyline points="12 7 12 12 15.5 14"/></svg>
+              <span>تاریخچه</span>
+            </button>
+            <button id="clearButton" class="term-action" type="button" data-testid="clear-button" title="پاک کردن خروجی" aria-label="پاک کردن خروجی">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+              <span>پاک‌کردن</span>
+            </button>
+          </div>
+        </div>
+        <div
+          id="terminalBody"
+          class="terminal-body"
+          dir="ltr"
+          tabindex="0"
+          role="log"
+          aria-live="polite"
+          aria-label="خروجی اجرای کد"
+          data-testid="terminal-body"
+        ></div>
+      </section>
+
+      <!-- Run bar -->
+      <footer class="runbar">
+        <button id="runButton" class="run-btn" type="button" data-testid="run-button" disabled>
+          <span id="runIcon" class="run-icon" aria-hidden="true"></span>
+          <span id="runLabel" class="run-label">در حال آماده‌سازی پایتون…</span>
+        </button>
+      </footer>
+    </div>
+
+    <!-- Files sheet -->
+    <div id="filesOverlay" class="overlay" hidden>
+      <div class="overlay-scrim" data-close="files"></div>
+      <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="filesTitle">
+        <div class="sheet-grip" aria-hidden="true"></div>
+        <header class="sheet-head">
+          <div>
+            <h2 id="filesTitle">فایل‌ها</h2>
+            <p class="sheet-subtitle">فایل پایتون را باز، ایجاد یا مدیریت کن.</p>
+          </div>
+          <button class="sheet-close" type="button" data-close="files" aria-label="بستن فایل‌ها">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </header>
+        <div class="sheet-body">
+          <button id="newFileButton" class="new-file-btn" type="button" data-testid="new-file-button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>فایل جدید</span>
+          </button>
+
+          <section class="sheet-section">
+            <h3 class="section-title">فایل‌های اخیر</h3>
+            <div id="recentList" class="recent-list" data-testid="recent-list"></div>
+          </section>
+
+          <section class="sheet-section">
+            <h3 class="section-title">همه فایل‌ها <span id="fileCount" class="count-badge"></span></h3>
+            <div id="allFilesList" class="file-list" data-testid="all-files-list"></div>
+          </section>
+        </div>
+      </section>
+    </div>
+
+    <!-- History sheet -->
+    <div id="historyOverlay" class="overlay" hidden>
+      <div class="overlay-scrim" data-close="history"></div>
+      <section class="sheet sheet-tall" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+        <div class="sheet-grip" aria-hidden="true"></div>
+        <header class="sheet-head">
+          <div>
+            <h2 id="historyTitle">تاریخچه اجرا</h2>
+            <p class="sheet-subtitle">اجراهای اخیر برنامه‌ها با وضعیت و زمان.</p>
+          </div>
+          <button class="sheet-close" type="button" data-close="history" aria-label="بستن تاریخچه">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </header>
+        <div class="sheet-body">
+          <div class="history-toolbar">
+            <span id="historyCount" class="history-summary"></span>
+            <button id="clearHistoryButton" class="text-danger-btn" type="button" data-testid="clear-history-button">پاک کردن تاریخچه</button>
+          </div>
+          <div id="historyList" class="history-list" data-testid="history-list"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Small modal dialog for new / rename / delete -->
+    <div id="dialogOverlay" class="overlay dialog-overlay" hidden>
+      <div class="overlay-scrim" data-dialog-cancel></div>
+      <form id="dialogForm" class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" novalidate>
+        <h2 id="dialogTitle" class="dialog-title"></h2>
+        <p id="dialogMessage" class="dialog-message"></p>
+        <label id="dialogFieldWrap" class="dialog-field" for="dialogInput">
+          <span id="dialogFieldLabel" class="dialog-label"></span>
+          <input
+            id="dialogInput"
+            class="dialog-input"
+            type="text"
+            dir="ltr"
+            autocomplete="off"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+            enterkeyhint="done"
+          />
+          <span class="dialog-hint">پسوند ‎.py‎ به‌صورت خودکار اضافه می‌شود.</span>
+        </label>
+        <p id="dialogError" class="dialog-error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button id="dialogCancel" class="btn-secondary" type="button">انصراف</button>
+          <button id="dialogConfirm" class="btn-primary" type="submit">تأیید</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+      <span id="toastIcon" class="toast-icon" aria-hidden="true"></span>
+      <span id="toastText" class="toast-text"></span>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
