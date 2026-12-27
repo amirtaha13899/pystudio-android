@@ -13,6 +13,9 @@ jobs:
   attach:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
       # This single step skips itself on the commit that deletes this file.
       - name: Download staged assets and attach them to the v1.0.0 release
         if: hashFiles('.github/workflows/release-assets.yml') != ''
@@ -38,4 +41,4 @@ jobs:
           echo "24198365d75c620a6172b66b4902075b04744626f24b5411a1d7827250048050  stage/PyStudio-1.0.0.apk" | sha256sum -c -
           file stage/*
           gh release upload v1.0.0 stage/PyStudio-1.0.0.apk stage/main.jpg stage/files.jpg stage/history.jpg stage/landscape.jpg --clobber
-          gh release view v1.0.0 --json assets --jq '.assets[] | "\(.name) \(.size)""
+          gh release view v1.0.0 --json assets --jq '.assets[] | "\(.name) \(.size)"'
