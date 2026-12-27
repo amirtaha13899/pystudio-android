@@ -1,0 +1,41 @@
+name: Attach v1.0.0 release assets
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/release-assets.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    steps:
+      # This single step skips itself on the commit that deletes this file.
+      - name: Download staged assets and attach them to the v1.0.0 release
+        if: hashFiles('.github/workflows/release-assets.yml') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p stage
+          UA='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
+          fetch() {
+            local page="$1" out="$2"
+            local html link
+            html=$(curl -fsSL --retry 5 --retry-delay 3 -A "$UA" "https://tmpfiles.org/$page")
+            link=$(printf '%s' "$html" | grep -oE 'https://tmpfiles\.org/dl/[^"]+' | head -1)
+            test -n "$link"
+            curl -fsSL --retry 5 --retry-delay 3 -A "$UA" -e "https://tmpfiles.org/$page" -o "$out" "$link"
+          }
+          fetch weA7N6xalzJ6/pystudio-1.0.0.apk stage/PyStudio-1.0.0.apk
+          fetch wDARNbxxfF6K/main.jpg stage/main.jpg
+          fetch wDA2Nnxr6MVe/files.jpg stage/files.jpg
+          fetch wzAKNAx96xHM/history.jpg stage/history.jpg
+          fetch wTAxNIxI6Com/landscape.jpg stage/landscape.jpg
+          echo "24198365d75c620a6172b66b4902075b04744626f24b5411a1d7827250048050  stage/PyStudio-1.0.0.apk" | sha256sum -c -
+          file stage/*
+          gh release upload v1.0.0 stage/PyStudio-1.0.0.apk stage/main.jpg stage/files.jpg stage/history.jpg stage/landscape.jpg --clobber
+          gh release view v1.0.0 --json assets --jq '.assets[] | "\(.name) \(.size)""
